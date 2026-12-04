@@ -60,6 +60,7 @@
         "group": "Accounts",
         "pages": [
           "api-reference/accounts/get_accounts",
+          "api-reference/accounts/connect",
           "api-reference/accounts/pinterest-boards",
           "api-reference/accounts/tiktok-creator-info"
         ]

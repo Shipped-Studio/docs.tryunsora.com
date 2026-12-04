@@ -1,0 +1,52 @@
+---
+title: "Connect an account"
+description: "Create a link that connects a social account to Unsora, to open yourself or send to whoever owns the account."
+openapi: "POST /accounts/connect"
+---
+
+Returns the platform's sign-in link, the same link **Copy link** makes in the app. Whoever opens it signs in to the platform, and the account appears in [List accounts](/api-reference/accounts/get_accounts). The link works for one hour.
+
+```bash
+curl -X POST "https://mvp.tryunsora.com/api/v1/accounts/connect" \
+  -H "Authorization: Bearer uns_YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform": "instagram"}'
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "platform": "instagram",
+    "url": "https://www.instagram.com/oauth/authorize?...",
+    "shared": true,
+    "expiresAt": "2026-12-04T15:00:00.000Z"
+  }
+}
+```
+
+## Shared or not
+
+- **Shared** (the default): anyone who opens the link can connect an account, with no Unsora login. Use it to send the link to a client. It ends on a public "Connected" page.
+- **`"shared": false`**: for you. It ends on your accounts page in the app.
+
+## Reconnecting
+
+When an account's sign-in expires, pass its id as `reconnect_account_id` with the same platform. Reconnecting refreshes the account and doesn't use a new slot on your plan.
+
+## Platforms
+
+`youtube`, `tiktok`, `instagram`, `instagram_facebook` (an Instagram business account through its Facebook Page), `facebook`, `threads`, `bluesky`, `pinterest`, `linkedin`, `x`, `google_business`.
+
+Bluesky signs in from the account's handle, so it needs `handle` (for example `alice.bsky.social`) and its link is for you only.
+
+## Errors
+
+| HTTP | Code | When |
+| --- | --- | --- |
+| `400` | `INVALID_PLATFORM` | Unknown platform |
+| `400` | | Bluesky without `handle`, or `reconnect_account_id` is another platform's account |
+| `403` | `PLAN_REQUIRED` | No active plan |
+| `403` | `ACCOUNT_LIMIT_REACHED` | Every account slot on your plan is used |
+| `403` | `PLATFORM_UNAVAILABLE` | The platform isn't live yet |
+| `404` | | `reconnect_account_id` isn't one of your accounts |
